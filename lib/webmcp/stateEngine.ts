@@ -6,7 +6,7 @@ export const PHASES = {
   1: { label: "Discovery", tools: ["extract_page_context"] },
   2: { label: "Evidence Validation", tools: ["validate_policy_claim", "stage_payout_claim"] },
   3: { label: "Hardware Execution", tools: ["execute_payout_claim"] },
-} as const;
+} satisfies Record<number, { label: string; tools: string[] }>;
 
 export type PhaseNumber = keyof typeof PHASES;
 

@@ -2,11 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bot, MessageSquare, Send } from "lucide-react";
+import { useWebMCP } from "@/hooks/useWebMCP";
+import { transitionToPhase } from "@/lib/webmcp/stateEngine";
 import { useAppStore } from "@/store/useAppStore";
+
+const IBAN = "DE89 3704 0044 0532 0130 00";
 
 export default function AgentChat() {
   const messages = useAppStore((s) => s.agentMessages);
   const pushAgentMessage = useAppStore((s) => s.pushAgentMessage);
+  const { callTool } = useWebMCP();
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -14,12 +19,47 @@ export default function AgentChat() {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length]);
 
-  const handleSend = (e: React.FormEvent) => {
+  const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     const text = input.trim();
     if (!text) return;
     pushAgentMessage(text, "user");
     setInput("");
+
+    const intent = text.toLowerCase();
+    try {
+      if (/(execute|payout)/.test(intent)) {
+        transitionToPhase(3);
+        pushAgentMessage("Gated execution triggered. Please complete hardware passkey approval.");
+        try {
+          const result = (await callTool("execute_payout_claim", {
+            signed_token: "pending",
+          })) as Record<string, unknown>;
+          pushAgentMessage(
+            `Payout executed. Transaction ${result.transaction_id ?? "TXN-881920"} confirmed via hardware passkey.`
+          );
+        } catch {
+          pushAgentMessage("Hardware sign-off cancelled by user. Payout aborted.");
+        }
+      } else if (/validate/.test(intent)) {
+        transitionToPhase(2);
+        await callTool("validate_policy_claim", { claim_id: "CLM-9082", policy_code: "EU261" });
+        await callTool("stage_payout_claim", { amount: 600, account_iban: IBAN });
+        pushAgentMessage("You are eligible for €600 EUR compensation. Claim form staged on Tab 1.");
+      } else if (/extract/.test(intent)) {
+        transitionToPhase(1);
+        await callTool("extract_page_context", { tab_id: "tab-1" });
+        pushAgentMessage(
+          "Extracted flight delay (3h 45m) on Tab 1. Matched against EU261 terms on Tab 2."
+        );
+      } else {
+        pushAgentMessage(
+          'I couldn\'t map that instruction to a tool. Try "extract", "validate", or "payout".'
+        );
+      }
+    } catch {
+      pushAgentMessage("Something went wrong while running that instruction.");
+    }
   };
 
   return (

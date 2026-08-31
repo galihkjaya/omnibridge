@@ -15,15 +15,31 @@ export interface AuditLog {
   payload: Record<string, unknown>;
 }
 
+export interface AgentMessage {
+  id: string;
+  time: number;
+  text: string;
+}
+
+export interface PasskeyGateState {
+  open: boolean;
+  tool: string | null;
+}
+
 type AppState = {
   syncedTabs: TabMeta[];
   currentPhase: number;
   toolRegistry: WebMCPToolSchema[];
   auditLogs: AuditLog[];
+  agentMessages: AgentMessage[];
+  passkeyGate: PasskeyGateState;
   setSyncedTabs: (tabs: TabMeta[]) => void;
   setCurrentPhase: (phase: number) => void;
   setToolRegistry: (tools: WebMCPToolSchema[]) => void;
   addAuditLog: (log: Omit<AuditLog, "timestamp">) => void;
+  clearLogs: () => void;
+  pushAgentMessage: (text: string) => void;
+  setPasskeyGate: (gate: PasskeyGateState) => void;
 };
 
 export const useAppStore = create<AppState>((set) => ({
@@ -31,9 +47,20 @@ export const useAppStore = create<AppState>((set) => ({
   currentPhase: 1,
   toolRegistry: [],
   auditLogs: [],
+  agentMessages: [],
+  passkeyGate: { open: false, tool: null },
   setSyncedTabs: (syncedTabs) => set({ syncedTabs }),
   setCurrentPhase: (currentPhase) => set({ currentPhase }),
   setToolRegistry: (toolRegistry) => set({ toolRegistry }),
   addAuditLog: (log) =>
     set((s) => ({ auditLogs: [...s.auditLogs, { ...log, timestamp: Date.now() }] })),
+  clearLogs: () => set({ auditLogs: [] }),
+  pushAgentMessage: (text) =>
+    set((s) => ({
+      agentMessages: [
+        ...s.agentMessages,
+        { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, time: Date.now(), text },
+      ],
+    })),
+  setPasskeyGate: (passkeyGate) => set({ passkeyGate }),
 }));

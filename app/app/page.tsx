@@ -2,8 +2,10 @@
 
 import { useEffect } from "react";
 import Navbar from "@/components/Navbar";
+import PasskeyModal from "@/components/PasskeyModal";
 import { ensurePolyfill } from "@/lib/webmcp/polyfill";
 import { PHASES, transitionToPhase } from "@/lib/webmcp/stateEngine";
+import { installPasskeyGate } from "@/lib/security/passkeyGate";
 import { useWebMCP } from "@/hooks/useWebMCP";
 import { useCrossTabSync } from "@/lib/sync/useCrossTabSync";
 import { useAppStore } from "@/store/useAppStore";
@@ -31,6 +33,7 @@ export default function SandboxPage() {
 
   useEffect(() => {
     ensurePolyfill();
+    installPasskeyGate();
     transitionToPhase(1);
   }, []);
 
@@ -42,6 +45,7 @@ export default function SandboxPage() {
   return (
     <main className="min-h-screen">
       <Navbar />
+      <PasskeyModal />
       <div className="mx-auto max-w-7xl px-6 py-10">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>

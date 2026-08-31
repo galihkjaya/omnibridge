@@ -18,6 +18,7 @@ function snapshot() {
     currentPhase: s.currentPhase,
     toolRegistry: s.toolRegistry,
     auditLogs: s.auditLogs,
+    agentMessages: s.agentMessages,
   };
 }
 
@@ -57,6 +58,7 @@ export function useCrossTabSync() {
         currentPhase: inc.currentPhase,
         toolRegistry: inc.toolRegistry,
         auditLogs: inc.auditLogs,
+        agentMessages: inc.agentMessages,
       });
       applyingRemote = false;
     };

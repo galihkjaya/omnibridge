@@ -37,7 +37,40 @@ export const validatePolicyClaim: WebMCPToolSchema = {
   }),
 };
 
-export const TOOLS = [extractPageContext, validatePolicyClaim];
+export const stagePayoutClaim: WebMCPToolSchema = {
+  name: "stage_payout_claim",
+  description: "Pre-fills and stages the payout claim form inside client UI state.",
+  parameters: {
+    type: "object",
+    properties: {
+      amount: { type: "number", description: "Compensation amount in EUR." },
+      account_iban: { type: "string", description: "Destination bank IBAN." },
+    },
+    required: ["amount", "account_iban"],
+  },
+  handler: () => ({
+    status: "staged",
+    message: "Form populating complete. Hardware sign-off required.",
+  }),
+};
+
+export const executePayoutClaim: WebMCPToolSchema = {
+  name: "execute_payout_claim",
+  description: "Executes final submission of compensation refund to banking destination.",
+  parameters: {
+    type: "object",
+    properties: {
+      signed_token: { type: "string", description: "Hardware passkey signed authorization token." },
+    },
+    required: ["signed_token"],
+  },
+  handler: () => ({
+    status: "executed",
+    transaction_id: "TXN-881920",
+  }),
+};
+
+export const TOOLS = [extractPageContext, validatePolicyClaim, stagePayoutClaim, executePayoutClaim];
 
 export function registerAllTools() {
   const ctx = ensurePolyfill();

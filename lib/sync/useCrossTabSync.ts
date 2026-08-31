@@ -16,7 +16,7 @@ function snapshot() {
   return {
     syncedTabs: s.syncedTabs,
     currentPhase: s.currentPhase,
-    toolRegistry: s.toolRegistry,
+    toolRegistry: s.toolRegistry.map(({ handler, ...schema }) => schema),
     auditLogs: s.auditLogs,
     agentMessages: s.agentMessages,
   };

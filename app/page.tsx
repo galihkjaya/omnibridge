@@ -1,4 +1,29 @@
-import { ArrowRight, BookOpen } from "lucide-react";
+import ArchDiagram from "@/components/ArchDiagram";
+import { ArrowRight, BookOpen, Network, Cpu, Shield } from "lucide-react";
+
+const PILLARS = [
+  {
+    icon: Network,
+    title: "Cross-Tab Context Sync",
+    description:
+      "Uses the native BroadcastChannel API to bridge navigator.modelContext across separate browser windows in real-time.",
+    accent: "text-emerald-400 border-emerald-500/30",
+  },
+  {
+    icon: Cpu,
+    title: "State-Machine Tool Rules",
+    description:
+      "Dynamically registers and unregisters tools as task phases evolve, preventing out-of-order or invalid agent calls.",
+    accent: "text-amber-400 border-amber-500/30",
+  },
+  {
+    icon: Shield,
+    title: "Passkey Biometric Firewall",
+    description:
+      "Interceptors halt high-stakes financial or legal tool calls until explicit biometric authorization is granted via WebAuthn.",
+    accent: "text-cyan-400 border-cyan-500/30",
+  },
+];
 
 export default function Home() {
   return (
@@ -38,6 +63,30 @@ export default function Home() {
             <BookOpen className="h-4 w-4" />
           </a>
         </div>
+      </section>
+
+      {/* 3 Pillar Cards */}
+      <section id="features" className="mx-auto max-w-7xl scroll-mt-24 px-6 pt-24">
+        <div className="grid gap-6 md:grid-cols-3">
+          {PILLARS.map((p) => (
+            <div
+              key={p.title}
+              className={`rounded-xl border bg-neutral-900/60 p-6 ${p.accent}`}
+            >
+              <p.icon className="mb-4 h-6 w-6" />
+              <h3 className="text-base font-semibold text-white">{p.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+                {p.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Architecture Diagram */}
+      <section id="architecture" className="mx-auto max-w-7xl scroll-mt-24 px-6 pt-24">
+        <h2 className="mb-8 text-center text-2xl font-semibold">Execution Pipeline</h2>
+        <ArchDiagram />
       </section>
     </main>
   );

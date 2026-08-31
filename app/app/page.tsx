@@ -3,7 +3,9 @@
 import { useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import { ensurePolyfill } from "@/lib/webmcp/polyfill";
+import { TOOLS, registerAllTools } from "@/lib/webmcp/tools";
 import { useWebMCP } from "@/hooks/useWebMCP";
+import { useAppStore } from "@/store/useAppStore";
 import { Terminal, Wrench } from "lucide-react";
 
 export default function SandboxPage() {
@@ -11,6 +13,10 @@ export default function SandboxPage() {
 
   useEffect(() => {
     ensurePolyfill();
+    useAppStore.getState().setToolRegistry(registerAllTools());
+    useAppStore
+      .getState()
+      .addAuditLog({ event: "register", method: "registerTool", payload: { tools: TOOLS.map((t) => t.name) } });
   }, []);
 
   return (

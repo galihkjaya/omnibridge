@@ -41,7 +41,8 @@ export function installPasskeyGate() {
   // ponytail: real WebAuthn has no RP credential-registration server in a static demo,
   // so assertion falls back to a simulated token when no passkey is enrolled. Swap
   // webAuthnAssert for a server-backed registration flow when deploying for real.
-  ctx.callTool = async (toolName, params) => {
+  try {
+    ctx.callTool = async (toolName, params) => {
     if (toolName !== GATED_TOOL) return originalCallTool(toolName, params);
 
     const { addAuditLog, setPasskeyGate } = useAppStore.getState();
@@ -77,4 +78,8 @@ export function installPasskeyGate() {
 
     return { ...result, signed_token: GATED_SIGNED_TOKEN };
   };
+  } catch (err) {
+    // Native WebMCP may expose read-only methods; skip wrapping and log.
+    console.warn("passkey gate skipped — callTool is read-only on native modelContext.", err);
+  }
 }

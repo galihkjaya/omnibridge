@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-neutral-950 text-white antialiased;
+  }
+}
+
+@layer utilities {
+  .status-pulse {
+    @apply relative inline-flex h-2 w-2;
+  }
+  .status-pulse::before {
+    content: "";
+    @apply absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping;
+  }
+  .status-pulse::after {
+    content: "";
+    @apply relative inline-flex h-2 w-2 rounded-full bg-emerald-500;
+  }
+  .terminal-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: theme("colors.neutral.700") transparent;
+  }
+}

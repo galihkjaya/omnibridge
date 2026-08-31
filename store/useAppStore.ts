@@ -19,6 +19,7 @@ export interface AgentMessage {
   id: string;
   time: number;
   text: string;
+  role: "user" | "agent";
 }
 
 export interface PasskeyGateState {
@@ -38,7 +39,7 @@ type AppState = {
   setToolRegistry: (tools: WebMCPToolSchema[]) => void;
   addAuditLog: (log: Omit<AuditLog, "timestamp">) => void;
   clearLogs: () => void;
-  pushAgentMessage: (text: string) => void;
+  pushAgentMessage: (text: string, role?: AgentMessage["role"]) => void;
   setPasskeyGate: (gate: PasskeyGateState) => void;
 };
 
@@ -55,11 +56,11 @@ export const useAppStore = create<AppState>((set) => ({
   addAuditLog: (log) =>
     set((s) => ({ auditLogs: [...s.auditLogs, { ...log, timestamp: Date.now() }] })),
   clearLogs: () => set({ auditLogs: [] }),
-  pushAgentMessage: (text) =>
+  pushAgentMessage: (text, role = "agent") =>
     set((s) => ({
       agentMessages: [
         ...s.agentMessages,
-        { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, time: Date.now(), text },
+        { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, time: Date.now(), text, role },
       ],
     })),
   setPasskeyGate: (passkeyGate) => set({ passkeyGate }),
